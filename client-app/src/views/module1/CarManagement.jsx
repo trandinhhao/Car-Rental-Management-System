@@ -4,9 +4,25 @@ import { getJson, postJson, putJson } from "../../api/http.js";
 const STATUS_MAP = { AVAILABLE: "Sẵn sàng", INACTIVE: "Ngừng HĐ" };
 const STATUS_BADGE = { AVAILABLE: "badge-green", INACTIVE: "badge-red" };
 
+function normalizeLicensePlate(value) {
+  return String(value ?? "").replaceAll(".", "").trim();
+}
+
+function formatLicensePlateForDisplay(value) {
+  const raw = normalizeLicensePlate(value);
+  const parts = raw.split("-");
+  if (parts.length !== 2) return raw;
+  const [prefix, digits] = parts;
+  if (!digits || digits.length <= 2) return raw;
+  return `${prefix}-${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}
+
 function mapCarRow(c) {
+  const rawLicensePlate = normalizeLicensePlate(c.licensePlate);
   return {
     ...c,
+    licensePlateRaw: rawLicensePlate,
+    licensePlate: formatLicensePlateForDisplay(rawLicensePlate),
     categoryId: c.category?.id ?? c.categoryId,
     categoryName: c.category?.categoryName ?? c.categoryName ?? "—",
     pricePerDay: c.pricePerDay != null ? Number(c.pricePerDay) : "",
@@ -18,12 +34,15 @@ export default function CarManagement() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState(null);
   const [searchField, setSearchField] = useState("carName");
   const [searchValue, setSearchValue] = useState("");
   const [openForm, setOpenForm] = useState(false);
   const [openCategoryForm, setOpenCategoryForm] = useState(false);
   const [openDetail, setOpenDetail] = useState(false);
   const [selectedCar, setSelectedCar] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [categoryFormData, setCategoryFormData] = useState({ categoryName: "", description: "" });
   const [formData, setFormData] = useState({
     carName: "",
@@ -65,15 +84,12 @@ export default function CarManagement() {
   }, [loadCategories, loadCars]);
 
   const handleSearch = async () => {
-    if (!searchValue.trim()) {
-      await loadCars();
-      return;
-    }
     setError(null);
     setLoading(true);
     try {
+      const keyword = searchValue.trim();
       const list = await getJson("/api/cars/search", {
-        searchParams: { field: searchField, value: searchValue.trim() },
+        searchParams: { field: searchField, value: keyword || null },
       });
       setCars((Array.isArray(list) ? list : []).map(mapCarRow));
     } catch (e) {
@@ -88,6 +104,16 @@ export default function CarManagement() {
       alert("Vui lòng điền đầy đủ thông tin bắt buộc");
       return false;
     }
+    const seatCount = Number(formData.seatCount);
+    if (!Number.isFinite(seatCount) || seatCount <= 0) {
+      alert("Số ghế phải là số lớn hơn 0");
+      return false;
+    }
+    const pricePerDay = Number(formData.pricePerDay);
+    if (!Number.isFinite(pricePerDay) || pricePerDay <= 0) {
+      alert("Giá thuê/ngày phải là số lớn hơn 0");
+      return false;
+    }
     return true;
   };
 
@@ -95,7 +121,7 @@ export default function CarManagement() {
     if (car) {
       setFormData({
         carName: car.carName ?? "",
-        licensePlate: car.licensePlate ?? "",
+        licensePlate: car.licensePlateRaw ?? normalizeLicensePlate(car.licensePlate),
         brand: car.brand ?? "",
         categoryId: String(car.category?.id ?? car.categoryId ?? ""),
         seatCount: car.seatCount ?? "",
@@ -124,7 +150,7 @@ export default function CarManagement() {
     if (!validate()) return;
     const payload = {
       carName: formData.carName,
-      licensePlate: formData.licensePlate,
+      licensePlate: normalizeLicensePlate(formData.licensePlate),
       brand: formData.brand,
       seatCount: Number(formData.seatCount),
       pricePerDay: Number(formData.pricePerDay),
@@ -156,21 +182,38 @@ export default function CarManagement() {
 
   const handleOpenCategoryForm = () => {
     setCategoryFormData({ categoryName: "", description: "" });
+    setSelectedCategory(null);
+    setOpenCategoryForm(true);
+  };
+
+  const handleOpenEditCategoryForm = (category) => {
+    setCategoryFormData({
+      categoryName: category.categoryName ?? "",
+      description: category.description ?? "",
+    });
+    setSelectedCategory(category);
     setOpenCategoryForm(true);
   };
 
   const handleSubmitCategory = async () => {
     if (!validateCategoryForm()) return;
     try {
-      await postJson("/api/car-categories", {
+      const payload = {
         categoryName: categoryFormData.categoryName.trim(),
         description: categoryFormData.description.trim(),
-      });
-      alert("Đã thêm thành công");
+      };
+      if (selectedCategory) {
+        await putJson(`/api/car-categories/${selectedCategory.id}`, payload);
+        alert("Đã cập nhật dòng xe");
+      } else {
+        await postJson("/api/car-categories", payload);
+        alert("Đã thêm thành công");
+      }
       setOpenCategoryForm(false);
+      setSelectedCategory(null);
       await loadCategories();
     } catch (e) {
-      alert(e.message || "Không thêm được dòng xe");
+      alert(e.message || "Không lưu được dòng xe");
     }
   };
 
@@ -187,11 +230,31 @@ export default function CarManagement() {
     }
   };
 
+  const handleOpenDetail = async (carId) => {
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const car = await getJson(`/api/cars/${carId}`);
+      if (!car) {
+        setDetailError("Không tìm thấy thông tin xe");
+        return;
+      }
+      setSelectedCar(mapCarRow(car));
+      setOpenDetail(true);
+    } catch (e) {
+      setDetailError(e.message || "Không tải được chi tiết xe");
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
   return (
     <div>
       <h2>Quản lý thông tin xe ô tô</h2>
       {error && <p style={{ color: "#c62828" }}>{error}</p>}
+      {detailError && <p style={{ color: "#c62828" }}>{detailError}</p>}
       {loading && cars.length === 0 && <p>Đang tải...</p>}
+      {detailLoading && <p>Đang tải chi tiết xe...</p>}
 
       <div className="search-bar">
         <select value={searchField} onChange={(e) => setSearchField(e.target.value)}>
@@ -209,9 +272,6 @@ export default function CarManagement() {
         </button>
         <button type="button" className="btn-success" onClick={() => handleOpenForm(null)}>
           + Thêm mới xe
-        </button>
-        <button type="button" className="btn-success" onClick={handleOpenCategoryForm}>
-          + Thêm mới dòng xe
         </button>
       </div>
 
@@ -231,7 +291,7 @@ export default function CarManagement() {
         </thead>
         <tbody>
           {cars.map((car) => (
-            <tr key={car.id} onClick={() => { setSelectedCar(car); setOpenDetail(true); }} style={{ cursor: "pointer" }}>
+            <tr key={car.id} onClick={() => handleOpenDetail(car.id)} style={{ cursor: "pointer" }}>
               <td>{car.id}</td>
               <td>{car.carName}</td>
               <td>{car.licensePlate}</td>
@@ -259,6 +319,49 @@ export default function CarManagement() {
         </tbody>
       </table>
 
+      <div className="section-box" style={{ marginTop: 16 }}>
+        <h3>Thông tin dòng xe</h3>
+        <div className="search-bar" style={{ justifyContent: "space-between" }}>
+          <span className="muted">Danh sách các dòng xe hiện có trong hệ thống</span>
+          <button type="button" className="btn-success" onClick={handleOpenCategoryForm}>
+            + Thêm mới dòng xe
+          </button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Mã dòng xe</th>
+              <th>Tên dòng xe</th>
+              <th>Mô tả</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.length === 0 ? (
+              <tr>
+                <td colSpan={4} style={{ textAlign: "center", color: "#666" }}>
+                  Chưa có dữ liệu dòng xe
+                </td>
+              </tr>
+            ) : (
+              categories.map((cat) => (
+                <tr key={cat.id}>
+                  <td>{cat.id}</td>
+                  <td>{cat.categoryName}</td>
+                  <td>{cat.description || "—"}</td>
+                  <td>
+                    <button type="button" onClick={() => handleOpenEditCategoryForm(cat)}>
+                      Chỉnh sửa
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
       {openDetail && selectedCar && (
         <div className="dialog-overlay" onClick={() => setOpenDetail(false)}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
@@ -281,9 +384,9 @@ export default function CarManagement() {
       )}
 
       {openCategoryForm && (
-        <div className="dialog-overlay" onClick={() => setOpenCategoryForm(false)}>
+        <div className="dialog-overlay" onClick={() => { setOpenCategoryForm(false); setSelectedCategory(null); }}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>Thêm mới dòng xe ô tô</h3>
+            <h3>{selectedCategory ? "Chỉnh sửa dòng xe ô tô" : "Thêm mới dòng xe ô tô"}</h3>
             <div className="form-group">
               <label>Tên dòng xe: *</label>
               <input
@@ -305,7 +408,7 @@ export default function CarManagement() {
               <button type="button" className="btn-success" onClick={handleSubmitCategory}>
                 Lưu thông tin
               </button>
-              <button type="button" className="btn-secondary" onClick={() => setOpenCategoryForm(false)}>
+              <button type="button" className="btn-secondary" onClick={() => { setOpenCategoryForm(false); setSelectedCategory(null); }}>
                 Hủy
               </button>
             </div>

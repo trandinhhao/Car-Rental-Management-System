@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class Penalty {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

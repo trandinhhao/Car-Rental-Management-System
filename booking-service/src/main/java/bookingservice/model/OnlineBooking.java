@@ -10,6 +10,7 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class OnlineBooking {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

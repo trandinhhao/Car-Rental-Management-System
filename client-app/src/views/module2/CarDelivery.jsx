@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getJson, postJson } from "../../api/http.js";
+import { formatDateDdMmYyyy } from "./dateFormat.js";
+import { formatLicensePlateForDisplay } from "./walkInCarHelpers.js";
 
-function formatDate(v) {
-  if (v == null) return "—";
-  if (typeof v === "string") return v.length >= 10 ? v.slice(0, 10) : v;
+function formatDateTimeDisplay(v) {
+  if (v == null || v === "") return "—";
   try {
-    return new Date(v).toISOString().slice(0, 10);
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return String(v);
+    return d.toLocaleString("vi-VN");
   } catch {
     return String(v);
   }
@@ -14,50 +17,58 @@ function formatDate(v) {
 export default function CarDelivery() {
   const [contractIdInput, setContractIdInput] = useState("");
   const [contract, setContract] = useState(null);
+  const [deliveryAllDone, setDeliveryAllDone] = useState(null);
   const [loading, setLoading] = useState(false);
   const [openReportForm, setOpenReportForm] = useState(false);
+  const [openViewReport, setOpenViewReport] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState(null);
   const [reportData, setReportData] = useState({ fuelLevel: "", currentKm: "", exteriorCondition: "", interiorCondition: "", note: "" });
   const [submittingReport, setSubmittingReport] = useState(false);
 
-  const loadContract = async () => {
-    const id = contractIdInput.trim();
-    if (!id) {
-      alert("Nhập mã hợp đồng (số ID)");
-      return;
-    }
-    const numId = Number(id);
+  const loadContractById = async (numId, { showAlertWhenNotFound = true } = {}) => {
     if (Number.isNaN(numId)) {
-      alert("Mã hợp đồng phải là số (ví dụ 1, 2, ...)");
+      if (showAlertWhenNotFound) {
+        alert("Mã hợp đồng phải là số (ví dụ 1, 2, ...)");
+      }
       return;
     }
     setLoading(true);
+    setDeliveryAllDone(null);
     try {
       const c = await getJson(`/api/contracts/${numId}`);
+      let allDone = null;
+      try {
+        allDone = await getJson(`/api/contracts/${numId}/delivery-status`);
+      } catch {
+        allDone = null;
+      }
+      setDeliveryAllDone(allDone);
+
       const cust = c.customerId ? await getJson(`/api/customers/${c.customerId}`) : null;
       const details = [];
       for (const d of c.contractDetails || []) {
         let carName = "—";
-        let licensePlate = "—";
+        let licensePlateRaw = "—";
         try {
           const car = await getJson(`/api/cars/${d.carId}`);
           carName = car?.carName ?? carName;
-          licensePlate = car?.licensePlate ?? licensePlate;
+          licensePlateRaw = car?.licensePlate ?? licensePlateRaw;
         } catch {
           /* ignore */
         }
         const rental = d.rental;
-        const reports = rental?.reports || [];
-        const reportCompleted = reports.some((r) => r.reportType === "DELIVERY");
+        const delivered = rental?.status === "DELIVERED";
         details.push({
           contractDetailId: d.id,
           carId: d.carId,
           carName,
-          licensePlate,
+          licensePlate: formatLicensePlateForDisplay(licensePlateRaw === "—" ? "" : licensePlateRaw),
           expectedPickupDate: d.expectedPickupDate,
           expectedReturnDate: d.expectedReturnDate,
           rentalId: rental?.id,
-          reportCompleted,
+          reportCompleted: delivered,
+          rentalStatus: rental?.status,
+          actualPickupDate: rental?.actualPickupDate,
         });
       }
       setContract({
@@ -69,18 +80,48 @@ export default function CarDelivery() {
         contractDetails: details,
       });
     } catch {
-      alert("Không tìm thấy hợp đồng với mã đã nhập. Vui lòng kiểm tra lại mã hợp đồng.");
+      if (showAlertWhenNotFound) {
+        alert("Không tìm thấy hợp đồng với mã đã nhập. Vui lòng kiểm tra lại mã hợp đồng.");
+      }
       setContract(null);
+      setDeliveryAllDone(null);
     } finally {
       setLoading(false);
     }
   };
+
+  const loadContract = async () => {
+    const id = contractIdInput.trim();
+    if (!id) {
+      alert("Nhập mã hợp đồng (số ID)");
+      return;
+    }
+    const numId = Number(id);
+    await loadContractById(numId);
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const prefilledId = params.get("contractId");
+    if (!prefilledId) return;
+    setContractIdInput(prefilledId);
+    const numId = Number(prefilledId);
+    if (!Number.isNaN(numId)) {
+      loadContractById(numId, { showAlertWhenNotFound: false });
+    }
+  }, []);
 
   const handleOpenReportForm = (detail) => {
     if (detail.reportCompleted || !detail.rentalId) return;
     setSelectedDetail(detail);
     setReportData({ fuelLevel: "", currentKm: "", exteriorCondition: "", interiorCondition: "", note: "" });
     setOpenReportForm(true);
+  };
+
+  const handleOpenViewReport = (detail) => {
+    if (!detail.reportCompleted) return;
+    setSelectedDetail(detail);
+    setOpenViewReport(true);
   };
 
   const validateReport = () => {
@@ -104,7 +145,13 @@ export default function CarDelivery() {
       });
       setOpenReportForm(false);
       alert("Lập biên bản giao xe thành công");
-      await loadContract();
+      const id = contractIdInput.trim();
+      const numId = Number(id);
+      if (!Number.isNaN(numId)) {
+        await loadContractById(numId, { showAlertWhenNotFound: false });
+      } else if (contract?.id != null) {
+        await loadContractById(contract.id, { showAlertWhenNotFound: false });
+      }
     } catch (e) {
       alert(e.message || "Gửi biên bản thất bại");
     } finally {
@@ -137,6 +184,23 @@ export default function CarDelivery() {
             <h3>Thông tin hợp đồng</h3>
             <p><b>Mã hợp đồng (ID):</b> {contract.id}</p>
             <p><b>Trạng thái:</b> <span className="badge badge-blue">{contract.status}</span></p>
+            {deliveryAllDone === true && (
+              <p style={{ marginTop: 8 }}>
+                <b>Đã giao đủ xe trong hợp đồng:</b>{" "}
+                <span className="badge badge-green">Có</span>
+              </p>
+            )}
+            {deliveryAllDone === false && (
+              <p style={{ marginTop: 8 }}>
+                <b>Đã giao đủ xe trong hợp đồng:</b>{" "}
+                <span className="badge badge-orange">Chưa</span>
+              </p>
+            )}
+            {deliveryAllDone == null && (
+              <p style={{ marginTop: 8 }} className="muted">
+                <b>Đã giao đủ xe trong hợp đồng:</b> Không xác định (kiểm tra lại API).
+              </p>
+            )}
             <hr style={{ margin: "8px 0" }} />
             <p><b>Khách hàng:</b> {contract.customerName}</p>
             <p><b>SĐT:</b> {contract.phoneNumber}</p>
@@ -153,7 +217,7 @@ export default function CarDelivery() {
                   <th>Biển số</th>
                   <th>Nhận DK</th>
                   <th>Trả DK</th>
-                  <th>Biên bản</th>
+                  <th>Biên bản giao xe</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -163,21 +227,31 @@ export default function CarDelivery() {
                     <td>{d.carId}</td>
                     <td>{d.carName}</td>
                     <td>{d.licensePlate}</td>
-                    <td>{formatDate(d.expectedPickupDate)}</td>
-                    <td>{formatDate(d.expectedReturnDate)}</td>
+                    <td>{formatDateDdMmYyyy(d.expectedPickupDate)}</td>
+                    <td>{formatDateDdMmYyyy(d.expectedReturnDate)}</td>
                     <td>
                       <span className={`badge ${d.reportCompleted ? "badge-green" : "badge-red"}`}>
                         {d.reportCompleted ? "Đã lập" : "Chưa lập"}
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenReportForm(d)}
-                        disabled={d.reportCompleted || !d.rentalId}
-                      >
-                        Lập biên bản giao nhận xe
-                      </button>
+                      {!d.reportCompleted ? (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenReportForm(d)}
+                          disabled={!d.rentalId}
+                        >
+                          Lập biên bản giao xe
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-warning"
+                          onClick={() => handleOpenViewReport(d)}
+                        >
+                          Xem biên bản giao xe
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -224,6 +298,25 @@ export default function CarDelivery() {
               </button>
               <button type="button" className="btn-secondary" onClick={() => setOpenReportForm(false)}>
                 Hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {openViewReport && selectedDetail?.reportCompleted && (
+        <div className="dialog-overlay" onClick={() => setOpenViewReport(false)}>
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h3>Biên bản giao xe — {selectedDetail.carName}</h3>
+            <p><b>Biển số:</b> {selectedDetail.licensePlate}</p>
+            <p><b>Trạng thái thuê:</b> <span className="badge badge-green">{selectedDetail.rentalStatus || "DELIVERED"}</span></p>
+            <p><b>Thời điểm giao xe (ghi nhận):</b> {formatDateTimeDisplay(selectedDetail.actualPickupDate)}</p>
+            <p className="muted" style={{ marginTop: 12 }}>
+              Chi tiết nhiên liệu, km và tình trạng xe đã lập được lưu trên máy chủ; màn này hiển thị thông tin tổng hợp từ hợp đồng sau khi giao xe.
+            </p>
+            <div className="form-actions">
+              <button type="button" className="btn-secondary" onClick={() => setOpenViewReport(false)}>
+                Đóng
               </button>
             </div>
           </div>

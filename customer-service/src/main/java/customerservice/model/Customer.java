@@ -8,6 +8,7 @@ import lombok.*;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class Customer {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

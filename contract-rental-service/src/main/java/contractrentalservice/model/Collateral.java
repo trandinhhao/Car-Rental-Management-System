@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
 public class Collateral {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

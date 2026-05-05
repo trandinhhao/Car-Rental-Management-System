@@ -106,7 +106,7 @@ export default function OnlineBookingList() {
       <div className="search-bar">
         <select value={searchField} onChange={(e) => setSearchField(e.target.value)}>
           <option value="bookingId">Mã đơn đặt</option>
-          <option value="customerName">Tên khách hàng</option>
+          <option value="customerId">Mã khách hàng</option>
           <option value="phoneNumber">Số điện thoại</option>
           <option value="cccd">CCCD</option>
         </select>

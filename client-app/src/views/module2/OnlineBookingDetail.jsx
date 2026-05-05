@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { getJson } from "../../api/http.js";
 import ContractForm from "./ContractForm";
 
+import { formatDateDdMmYyyy } from "./dateFormat.js";
+
 export default function OnlineBookingDetail({ booking, onBack }) {
   const [showContract, setShowContract] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -120,8 +122,8 @@ export default function OnlineBookingDetail({ booking, onBack }) {
                 <td>{d.carId}</td>
                 <td>{d.carName}</td>
                 <td>{d.licensePlate}</td>
-                <td>{d.expectedPickupDate}</td>
-                <td>{d.expectedReturnDate}</td>
+                <td>{formatDateDdMmYyyy(d.expectedPickupDate)}</td>
+                <td>{formatDateDdMmYyyy(d.expectedReturnDate)}</td>
                 <td>{Number(d.pricePerDay).toLocaleString()} ₫</td>
               </tr>
             ))}

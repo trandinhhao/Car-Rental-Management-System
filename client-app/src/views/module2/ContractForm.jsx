@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { getJson, postJson } from "../../api/http.js";
+import { useNavigate } from "react-router-dom";
+import { formatDateDdMmYyyy } from "./dateFormat.js";
 
 export default function ContractForm({ prefilledCars, prefilledCustomer, fromBookingId, onBack }) {
+  const navigate = useNavigate();
   const [customer, setCustomer] = useState(
     prefilledCustomer ? { ...prefilledCustomer, id: prefilledCustomer.id } : null,
   );
@@ -11,10 +14,26 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
   const [customerSearch, setCustomerSearch] = useState("");
   const [openCustomerForm, setOpenCustomerForm] = useState(false);
   const [openCollateralForm, setOpenCollateralForm] = useState(false);
-  const [contractCreated, setContractCreated] = useState(false);
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [createdContract, setCreatedContract] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [newCustomerData, setNewCustomerData] = useState({ fullName: "", phoneNumber: "", cccd: "", email: "", address: "" });
   const [collateralData, setCollateralData] = useState({ collateralName: "", estimatedValue: "", description: "" });
+
+  const applyUniqueCustomerOrAlert = (list) => {
+    if (!Array.isArray(list)) return false;
+    if (list.length === 1) {
+      setCustomer({ ...list[0] });
+      return true;
+    }
+    if (list.length > 1) {
+      alert(
+        "Tìm thấy nhiều khách hàng trùng thông tin. Vui lòng nhập đúng SĐT hoặc CCCD để chỉ còn một kết quả.",
+      );
+      return true;
+    }
+    return false;
+  };
 
   const handleSearchCustomer = async () => {
     const q = customerSearch.trim();
@@ -24,15 +43,9 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
     }
     try {
       const byPhone = await getJson("/api/customers/search", { searchParams: { field: "phoneNumber", value: q } });
-      if (Array.isArray(byPhone) && byPhone.length > 0) {
-        setCustomer({ ...byPhone[0] });
-        return;
-      }
+      if (applyUniqueCustomerOrAlert(byPhone)) return;
       const byCccd = await getJson("/api/customers/search", { searchParams: { field: "cccd", value: q } });
-      if (Array.isArray(byCccd) && byCccd.length > 0) {
-        setCustomer({ ...byCccd[0] });
-        return;
-      }
+      if (applyUniqueCustomerOrAlert(byCccd)) return;
       alert("Không tìm thấy khách hàng. Bạn có thể thêm mới.");
     } catch (e) {
       alert(e.message || "Tìm kiếm thất bại");
@@ -67,24 +80,36 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
     setOpenCollateralForm(false);
   };
 
-  const validate = () => {
-    if (!customer?.id) { alert("Chọn khách hàng"); return false; }
-    if (cars.length === 0) { alert("Không có xe"); return false; }
-    if (collaterals.length === 0) { alert("Thêm ít nhất một tài sản đảm bảo"); return false; }
-    if (depositAmount === "" || Number.isNaN(Number(depositAmount))) { alert("Nhập tiền cọc"); return false; }
-    return true;
-  };
-
   const estimatedTotal = cars.reduce((sum, car) => {
     const days = Math.max(1, Math.ceil((new Date(car.expectedReturnDate) - new Date(car.expectedPickupDate)) / 86400000));
     return sum + Number(car.pricePerDay) * days;
   }, 0);
 
+  const validate = () => {
+    if (!customer?.id) { alert("Chọn khách hàng"); return false; }
+    if (cars.length === 0) { alert("Không có xe"); return false; }
+    if (collaterals.length === 0) { alert("Thêm ít nhất một tài sản đảm bảo"); return false; }
+    const depRaw = depositAmount === "" ? NaN : Number(depositAmount);
+    if (Number.isNaN(depRaw)) {
+      alert("Nhập tiền cọc hợp lệ");
+      return false;
+    }
+    if (depRaw < 0) {
+      alert("Tiền cọc không được nhỏ hơn 0");
+      return false;
+    }
+    if (depRaw > estimatedTotal) {
+      alert("Tiền cọc không được lớn hơn tổng tiền hợp đồng");
+      return false;
+    }
+    return true;
+  };
+
   const handleConfirmContract = async () => {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      await postJson("/api/contracts", {
+      const created = await postJson("/api/contracts", {
         customerId: customer.id,
         userId: 1,
         onlineBookingId: fromBookingId ?? null,
@@ -101,13 +126,39 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
           description: c.description || "",
         })),
       });
-      setContractCreated(true);
+      setCreatedContract(created);
+      setShowContractModal(true);
       alert("Tạo hợp đồng thành công");
     } catch (e) {
       alert(e.message || "Tạo hợp đồng thất bại");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handlePrintAndGoDelivery = () => {
+    const contractId = createdContract?.id;
+    let redirected = false;
+    const goDelivery = () => {
+      if (redirected) return;
+      redirected = true;
+      const target = contractId ? `/car-delivery?contractId=${contractId}` : "/car-delivery";
+      navigate(target);
+    };
+
+    const onAfterPrint = () => {
+      window.removeEventListener("afterprint", onAfterPrint);
+      goDelivery();
+    };
+
+    window.addEventListener("afterprint", onAfterPrint);
+    window.print();
+
+    // Fallback for browsers where afterprint may not fire reliably.
+    setTimeout(() => {
+      window.removeEventListener("afterprint", onAfterPrint);
+      goDelivery();
+    }, 1500);
   };
 
   return (
@@ -161,7 +212,8 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
               return (
                 <tr key={car.id}>
                   <td>{car.id}</td><td>{car.carName}</td><td>{car.licensePlate}</td>
-                  <td>{car.expectedPickupDate}</td><td>{car.expectedReturnDate}</td>
+                  <td>{formatDateDdMmYyyy(car.expectedPickupDate)}</td>
+                  <td>{formatDateDdMmYyyy(car.expectedReturnDate)}</td>
                   <td>{Number(car.pricePerDay).toLocaleString()} ₫</td><td>{days}</td>
                   <td>{(Number(car.pricePerDay) * days).toLocaleString()} ₫</td>
                 </tr>
@@ -203,7 +255,18 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
 
       <div className="section-box">
         <h3>Tiền cọc</h3>
-        <div className="form-group"><label>Số tiền cọc: *</label><input type="number" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} style={{ width: 240 }} /></div>
+        <div className="form-group">
+          <label>Số tiền cọc: * (từ 0 đến không quá {estimatedTotal.toLocaleString()} ₫)</label>
+          <input
+            type="number"
+            min={0}
+            max={estimatedTotal > 0 ? estimatedTotal : undefined}
+            step="any"
+            value={depositAmount}
+            onChange={(e) => setDepositAmount(e.target.value)}
+            style={{ width: 240 }}
+          />
+        </div>
       </div>
 
       <div className="summary-box">
@@ -217,8 +280,85 @@ export default function ContractForm({ prefilledCars, prefilledCustomer, fromBoo
         <button type="button" className="btn-success" disabled={submitting} onClick={handleConfirmContract} style={{ padding: "10px 24px", fontSize: 15 }}>
           Xác nhận hợp đồng
         </button>
-        {contractCreated && <button type="button" className="btn-warning" onClick={() => window.print()} style={{ padding: "10px 24px", fontSize: 15 }}>In hợp đồng</button>}
       </div>
+
+      {showContractModal && (
+        <div className="dialog-overlay" onClick={() => setShowContractModal(false)}>
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h3>Thông tin hợp đồng vừa tạo</h3>
+            <p><b>Mã hợp đồng:</b> {createdContract?.id ?? "—"}</p>
+            <p><b>Khách hàng:</b> {customer?.fullName || "—"}</p>
+            <p><b>SĐT:</b> {customer?.phoneNumber || "—"}</p>
+            <p><b>CCCD:</b> {customer?.cccd || "—"}</p>
+            <p><b>Tổng tiền hợp đồng:</b> {estimatedTotal.toLocaleString()} ₫</p>
+            <p><b>Số tiền cọc:</b> {(parseFloat(depositAmount) || 0).toLocaleString()} ₫</p>
+            <p><b>Số tiền còn lại:</b> {(estimatedTotal - (parseFloat(depositAmount) || 0)).toLocaleString()} ₫</p>
+
+            <div className="section-box" style={{ marginTop: 12 }}>
+              <h3>Danh sách xe thuê</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã xe</th>
+                    <th>Tên xe</th>
+                    <th>Biển số</th>
+                    <th>Ngày nhận DK</th>
+                    <th>Ngày trả DK</th>
+                    <th>Giá/ngày</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cars.map((car) => (
+                    <tr key={car.id}>
+                      <td>{car.id}</td>
+                      <td>{car.carName}</td>
+                      <td>{car.licensePlate}</td>
+                      <td>{formatDateDdMmYyyy(car.expectedPickupDate)}</td>
+                      <td>{formatDateDdMmYyyy(car.expectedReturnDate)}</td>
+                      <td>{Number(car.pricePerDay).toLocaleString()} ₫</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="section-box" style={{ marginTop: 12 }}>
+              <h3>Tài sản đảm bảo</h3>
+              {collaterals.length === 0 ? (
+                <p>Không có tài sản đảm bảo</p>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tên tài sản</th>
+                      <th>Giá trị ước tính</th>
+                      <th>Mô tả</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {collaterals.map((col) => (
+                      <tr key={col.id}>
+                        <td>{col.collateralName}</td>
+                        <td>{Number(col.estimatedValue).toLocaleString()} ₫</td>
+                        <td>{col.description || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            <div className="form-actions">
+              <button type="button" className="btn-warning" onClick={handlePrintAndGoDelivery}>
+                In hợp đồng
+              </button>
+              <button type="button" className="btn-secondary" onClick={() => setShowContractModal(false)}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

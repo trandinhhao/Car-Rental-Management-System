@@ -1,18 +1,21 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { getJson } from "../../api/http.js";
 import ContractForm from "./ContractForm";
+import { mapWalkInCarRow } from "./walkInCarHelpers.js";
+import { formatDateDdMmYyyy } from "./dateFormat.js";
 
-function mapCar(c) {
-  return {
-    id: c.id,
-    carName: c.carName,
-    licensePlate: c.licensePlate,
-    brand: c.brand,
-    seatCount: c.seatCount,
-    pricePerDay: c.pricePerDay != null ? Number(c.pricePerDay) : 0,
-    categoryId: c.category?.id,
-    categoryName: c.category?.categoryName ?? "—",
-  };
+async function fetchCarsSearch(field, value) {
+  const list = await getJson("/api/cars/search", {
+    searchParams: { field: field || null, value: value ?? null },
+  });
+  return Array.isArray(list) ? list.map(mapWalkInCarRow) : [];
+}
+
+/** Giao các xe từ nhiều lần GET /api/cars/search (backend chỉ dùng 1 field/strategy mỗi request). */
+function intersectCarRows(lists) {
+  if (!lists.length) return [];
+  const [first, ...rest] = lists;
+  return first.filter((car) => rest.every((lst) => lst.some((c) => c.id === car.id)));
 }
 
 export default function WalkInRental() {
@@ -26,10 +29,15 @@ export default function WalkInRental() {
     categoryId: "",
     carName: "",
     brand: "",
-    seatCount: "",
+    seatCountExact: "",
     startDate: "",
     endDate: "",
   });
+
+  const seatHint = useMemo(
+    () => "Backend chỉ hỗ trợ đúng số ghế (không phải ≥).",
+    [],
+  );
 
   const loadCategories = useCallback(async () => {
     try {
@@ -44,44 +52,76 @@ export default function WalkInRental() {
     loadCategories();
   }, [loadCategories]);
 
-  const handleSearch = async () => {
-    if (!searchParams.startDate || !searchParams.endDate) {
+  const validateDates = () => {
+    const { startDate, endDate } = searchParams;
+    if (!startDate || !endDate) {
       alert("Vui lòng chọn thời gian bắt đầu và kết thúc thuê");
-      return;
+      return false;
     }
+    if (new Date(endDate) < new Date(startDate)) {
+      alert("Ngày trả phải sau hoặc bằng ngày nhận");
+      return false;
+    }
+    return true;
+  };
+
+  const handleSearch = async () => {
+    if (!validateDates()) return;
     setError(null);
     setLoading(true);
     try {
-      const raw = await getJson("/api/cars/available");
-      let result = (Array.isArray(raw) ? raw : []).map(mapCar);
+      // B1: car-service — chỉ gọi /api/cars/search theo tiêu chí user chọn (giao tập khi có nhiều tiêu chí).
+      const queries = [];
+
       if (searchParams.categoryId) {
-        result = result.filter((c) => String(c.categoryId) === String(searchParams.categoryId));
+        queries.push(fetchCarsSearch("categoryId", String(searchParams.categoryId)));
       }
-      if (searchParams.carName) {
-        const v = searchParams.carName.toLowerCase();
-        result = result.filter((c) => (c.carName || "").toLowerCase().includes(v));
+      if (searchParams.carName.trim()) {
+        queries.push(fetchCarsSearch("carName", searchParams.carName.trim()));
       }
-      if (searchParams.brand) {
-        const v = searchParams.brand.toLowerCase();
-        result = result.filter((c) => (c.brand || "").toLowerCase().includes(v));
+      if (searchParams.brand.trim()) {
+        queries.push(fetchCarsSearch("brand", searchParams.brand.trim()));
       }
-      if (searchParams.seatCount) {
-        const min = Number(searchParams.seatCount);
-        result = result.filter((c) => (c.seatCount ?? 0) >= min);
+      if (searchParams.seatCountExact.trim()) {
+        const n = Number(searchParams.seatCountExact.trim());
+        if (!Number.isFinite(n) || n <= 0) {
+          alert("Số ghế phải là số lớn hơn 0");
+          setLoading(false);
+          return;
+        }
+        queries.push(fetchCarsSearch("seatCount", String(Math.trunc(n))));
       }
+
+      if (queries.length === 0) {
+        queries.push(fetchCarsSearch(null, null));
+      }
+
+      const results = await Promise.all(queries);
+      let cars =
+        results.length === 1 ? results[0] : intersectCarRows(results);
+
+      cars = cars.filter((c) => c.status === "AVAILABLE");
+
+      // B2: contract-rental — isCarAvailableForPeriod cho từng carId (GET /api/rentals/availability); gọi tuần tự theo for.
       const freeInRange = [];
-      for (const c of result) {
-        const ok = await getJson("/api/rentals/availability", {
-          searchParams: {
-            carId: c.id,
-            from: searchParams.startDate,
-            to: searchParams.endDate,
-          },
-        });
-        if (ok === true || ok === "true") {
-          freeInRange.push(c);
+      /* eslint-disable no-await-in-loop */
+      for (const c of cars) {
+        try {
+          const ok = await getJson("/api/rentals/availability", {
+            searchParams: {
+              carId: c.id,
+              from: searchParams.startDate,
+              to: searchParams.endDate,
+            },
+          });
+          if (ok === true || ok === "true") {
+            freeInRange.push(c);
+          }
+        } catch {
+          /* bỏ qua xe không check được trong khoảng thời gian */
         }
       }
+      /* eslint-enable no-await-in-loop */
       setAvailableCars(freeInRange);
     } catch (e) {
       setError(e.message || "Không tải được xe");
@@ -134,13 +174,25 @@ export default function WalkInRental() {
           >
             <option value="">Tất cả dòng xe</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.categoryName}</option>
+              <option key={c.id} value={c.id}>
+                {c.categoryName}
+              </option>
             ))}
           </select>
-          <input placeholder="Tên xe" value={searchParams.carName} onChange={(e) => setSearchParams({ ...searchParams, carName: e.target.value })} />
-          <input placeholder="Hãng xe" value={searchParams.brand} onChange={(e) => setSearchParams({ ...searchParams, brand: e.target.value })} />
-          <input type="number" placeholder="Số ghế tối thiểu" value={searchParams.seatCount} onChange={(e) => setSearchParams({ ...searchParams, seatCount: e.target.value })} />
+          <input placeholder="Tên xe (contains)" value={searchParams.carName} onChange={(e) => setSearchParams({ ...searchParams, carName: e.target.value })} />
+          <input placeholder="Hãng xe (contains)" value={searchParams.brand} onChange={(e) => setSearchParams({ ...searchParams, brand: e.target.value })} />
+          <span title={seatHint}>
+            <input
+              type="number"
+              placeholder="Số ghế (đúng)"
+              value={searchParams.seatCountExact}
+              onChange={(e) => setSearchParams({ ...searchParams, seatCountExact: e.target.value })}
+            />
+          </span>
         </div>
+        <p className="muted" style={{ marginTop: 4 }}>
+          {seatHint}
+        </p>
         <div className="search-bar">
           <label>Bắt đầu thuê:</label>
           <input type="date" value={searchParams.startDate} onChange={(e) => setSearchParams({ ...searchParams, startDate: e.target.value })} />
@@ -213,8 +265,8 @@ export default function WalkInRental() {
                   <td>{car.id}</td>
                   <td>{car.carName}</td>
                   <td>{car.licensePlate}</td>
-                  <td>{car.expectedPickupDate || "—"}</td>
-                  <td>{car.expectedReturnDate || "—"}</td>
+                  <td>{formatDateDdMmYyyy(car.expectedPickupDate)}</td>
+                  <td>{formatDateDdMmYyyy(car.expectedReturnDate)}</td>
                   <td>{Number(car.pricePerDay).toLocaleString()} ₫</td>
                   <td>
                     <button type="button" className="btn-danger" onClick={() => setSelectedCars(selectedCars.filter((c) => c.id !== car.id))}>

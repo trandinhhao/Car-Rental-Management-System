@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString
 public class Contract {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

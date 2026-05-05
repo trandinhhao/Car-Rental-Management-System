@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class Payment {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

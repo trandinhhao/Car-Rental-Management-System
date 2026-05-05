@@ -9,6 +9,7 @@ import lombok.*;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class CarConditionReport {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

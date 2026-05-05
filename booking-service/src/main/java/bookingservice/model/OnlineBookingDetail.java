@@ -11,6 +11,7 @@ import java.time.LocalDate;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class OnlineBookingDetail {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

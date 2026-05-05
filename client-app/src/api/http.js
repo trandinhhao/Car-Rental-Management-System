@@ -7,7 +7,24 @@ async function parseError(res) {
   } catch {
     /* ignore */
   }
-  throw new Error(text || res.statusText || `HTTP ${res.status}`);
+  // Never expose backend raw error payload directly to end users.
+  let parsedMessage = "";
+  if (text) {
+    try {
+      const data = JSON.parse(text);
+      if (typeof data?.message === "string" && data.message.trim()) {
+        parsedMessage = data.message.trim();
+      }
+    } catch {
+      // ignore non-JSON payload
+    }
+  }
+
+  const fallbackMessage =
+    res.status >= 500
+      ? "Có lỗi, vui lòng thử lại."
+      : "Yêu cầu không hợp lệ, vui lòng kiểm tra lại dữ liệu.";
+  throw new Error(parsedMessage || fallbackMessage);
 }
 
 export async function getJson(path, { searchParams } = {}) {
