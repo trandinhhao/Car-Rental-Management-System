@@ -1,0 +1,72 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+      routes:
+        - id: customer-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/customers/**
+
+        - id: user-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/users/**
+
+        - id: booking-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/bookings/**
+
+        - id: contract-rental-contracts
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/contracts/**
+
+        - id: contract-rental-rentals
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/rentals/**
+
+        - id: car-service-cars
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/cars/**
+
+        - id: car-service-categories
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/car-categories/**
+
+        - id: car-service-stats
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/stats/**
+
+        - id: billing-payment-invoices
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/invoices/**
+
+        - id: billing-payment-payments
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/payments/**

@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ba3c8255-8a9a-4eb5-b6cb-66a42fee761a" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_D:/Hoc-Dev/demo_kttk" value="3CLEEDbcXSCB8zKBibS6ysRxm7w" />
+      <entry key="_D:/Hoc-Dev/demo_kttk/user-serivce" value="3CTsnZIia46OlJPcPmIDibMpNCL" />
+      <entry key="_D:/Hoc-Dev/user-service" value="3CTxWQ3lmL5UVlbFj2vKTeopClW" />
+    </persistenceIdMap>
+  </component>
+  <component name="CopilotUserSelectedChatMode">
+    <option name="chatModeId" value="Ask" />
+  </component>
+  <component name="CopilotUserSelectedModel">
+    <selectedModels>
+      <entry key="chat-panel" value="Claude Haiku 4.5" />
+      <entry key="agent-panel" value="Claude Haiku 4.5" />
+    </selectedModels>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/user-serivce" />
+  </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
+  <component name="ProjectId" id="3CLEEDbcXSCB8zKBibS6ysRxm7w" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "Spring Boot.BillingPaymentServiceApp.executor": "Run",
+    "Spring Boot.BookingServiceApp.executor": "Run",
+    "Spring Boot.CarServiceApp.executor": "Run",
+    "Spring Boot.ContractRentalServiceApp.executor": "Run",
+    "Spring Boot.CustomerServiceApp.executor": "Run",
+    "Spring Boot.UserServiceApp.executor": "Run",
+    "Spring Boot.api-gateway.executor": "Run",
+    "git-widget-placeholder": "master",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/Hoc-Dev/demo_kttk/car-service/src/main/java/carservice/controll/search_strategy",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.configurations.included.in.services": "true",
+    "settings.editor.selected.configurable": "editor.preferences.fonts.default",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\Hoc-Dev\demo_kttk\car-service\src\main\java\carservice\controll\search_strategy" />
+      <recent name="D:\Hoc-Dev\demo_kttk\billing-payment-service\src\main\java\controll\billing_control" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationTypes">
+      <set>
+        <option value="KtorApplicationConfigurationType" />
+        <option value="MicronautRunConfigurationType" />
+        <option value="QuarkusRunConfigurationType" />
+        <option value="SpringBootApplicationConfigurationType" />
+      </set>
+    </option>
+    <option name="configurationStatuses">
+      <map>
+        <entry key="SpringBootApplicationConfigurationType">
+          <value>
+            <map>
+              <entry key="BillingPaymentServiceApp" value="STOPPED" />
+              <entry key="BookingServiceApp" value="STOPPED" />
+              <entry key="CarServiceApp" value="STOPPED" />
+              <entry key="ContractRentalServiceApp" value="STOPPED" />
+              <entry key="CustomerServiceApp" value="STOPPED" />
+              <entry key="UserServiceApp" value="STOPPED" />
+              <entry key="api-gateway" value="STOPPED" />
+            </map>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="RunManager" selected="Spring Boot.CustomerServiceApp">
+    <configuration name="BillingPaymentServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="billing-payment-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="billingpaymentservice.BillingPaymentServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="BookingServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="booking-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="bookingservice.BookingServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CarServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="car-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="carservice.CarServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ContractRentalServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="contract-rental-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="contractrentalservice.ContractRentalServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CustomerServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="customer-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="customerservice.CustomerServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UserServiceApp" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="user-serivce" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="userservice.UserServiceApp" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="api-gateway" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+      <option name="ALTERNATIVE_JRE_PATH" value="corretto-17" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <module name="api-gateway" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="apigateway.ApiGatewayApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="Spring Boot.api-gateway" />
+      <item itemvalue="Spring Boot.UserServiceApp" />
+      <item itemvalue="Spring Boot.CustomerServiceApp" />
+      <item itemvalue="Spring Boot.BookingServiceApp" />
+      <item itemvalue="Spring Boot.BillingPaymentServiceApp" />
+      <item itemvalue="Spring Boot.CarServiceApp" />
+      <item itemvalue="Spring Boot.ContractRentalServiceApp" />
+    </list>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-bf35d07a577b-intellij.indexing.shared.core-IU-252.26830.84" />
+        <option value="bundled-js-predefined-d6986cc7102b-3aa1da707db6-JavaScript-IU-252.26830.84" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ba3c8255-8a9a-4eb5-b6cb-66a42fee761a" name="Changes" comment="" />
+      <created>1776156339507</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1776156339507</updated>
+      <workItem from="1776156341000" duration="25215000" />
+      <workItem from="1776421045658" duration="2160000" />
+      <workItem from="1776423371325" duration="26682000" />
+      <workItem from="1776490829855" duration="21670000" />
+      <workItem from="1777147502182" duration="2598000" />
+      <workItem from="1777181676008" duration="13033000" />
+      <workItem from="1777221378449" duration="4729000" />
+      <workItem from="1777273836950" duration="21340000" />
+      <workItem from="1777350313472" duration="35058000" />
+      <workItem from="1777830280201" duration="5891000" />
+      <workItem from="1777898794453" duration="9366000" />
+      <workItem from="1777964680871" duration="27090000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
+  </component>
+</project>

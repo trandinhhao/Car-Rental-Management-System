@@ -1,0 +1,7 @@
+bookingservice\controll\OnlineBookingDetailRepository.class
+bookingservice\controll\OnlineBookingService.class
+bookingservice\controll\OnlineBookingController.class
+bookingservice\BookingServiceApp.class
+bookingservice\controll\OnlineBookingRepository.class
+bookingservice\model\OnlineBooking.class
+bookingservice\model\OnlineBookingDetail.class

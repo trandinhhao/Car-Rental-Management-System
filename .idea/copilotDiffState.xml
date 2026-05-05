@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="/data (snapshot).sql">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="/data (snapshot).sql" />
+              <option name="originalContent" value="INSERT INTO tbl_user (username, password, full_name, role, status) VALUES&#10;('admin', '123456', 'Quản lý Nguyễn Hào', 'MANAGER', 'ACTIVE'),&#10;('nhanvien1', '123456', 'Nhân viên Trần Minh', 'EMPLOYEE', 'ACTIVE'),&#10;('nhanvien2', '123456', 'Nhân viên Lê Thảo', 'EMPLOYEE', 'ACTIVE');&#10;" />
+              <option name="updatedContent" value="INSERT INTO tbl_user (username, password, full_name, role, status) VALUES&#10;('admin', '123456', 'Quản lý Nguyễn Hào', 'MANAGER', 'ACTIVE'),&#10;('employee001', '123456', 'Trần Minh Anh', 'EMPLOYEE', 'ACTIVE'),&#10;('employee002', '123456', 'Lê Thảo Bình', 'EMPLOYEE', 'ACTIVE'),&#10;('employee003', '123456', 'Phạm Văn Chính', 'EMPLOYEE', 'ACTIVE'),&#10;('employee004', '123456', 'Vũ Thị Dương', 'EMPLOYEE', 'ACTIVE'),&#10;('employee005', '123456', 'Hoàng Văn Em', 'EMPLOYEE', 'ACTIVE'),&#10;('employee006', '123456', 'Lý Thị Phương', 'EMPLOYEE', 'ACTIVE'),&#10;('employee007', '123456', 'Đinh Văn Giang', 'EMPLOYEE', 'ACTIVE'),&#10;('employee008', '123456', 'Tạ Thị Hương', 'EMPLOYEE', 'ACTIVE'),&#10;('employee009', '123456', 'Lê Văn Hùng', 'EMPLOYEE', 'ACTIVE'),&#10;('employee010', '123456', 'Bùi Thị Kiên', 'EMPLOYEE', 'ACTIVE'),&#10;('employee011', '123456', 'Đỗ Văn Linh', 'EMPLOYEE', 'ACTIVE'),&#10;('employee012', '123456', 'Phan Thị Mỹ', 'EMPLOYEE', 'ACTIVE'),&#10;('employee013', '123456', 'Hồ Văn Nam', 'EMPLOYEE', 'ACTIVE'),&#10;('employee014', '123456', 'Cao Thị Oanh', 'EMPLOYEE', 'ACTIVE'),&#10;('employee015', '123456', 'Dương Văn Phúc', 'EMPLOYEE', 'ACTIVE'),&#10;('employee016', '123456', 'Lương Thị Quỳnh', 'EMPLOYEE', 'ACTIVE'),&#10;('employee017', '123456', 'Chu Văn Thành', 'EMPLOYEE', 'ACTIVE'),&#10;('employee018', '123456', 'Tô Thị Uyên', 'EMPLOYEE', 'ACTIVE'),&#10;('employee019', '123456', 'Võ Văn Vũ', 'EMPLOYEE', 'ACTIVE'),&#10;('employee020', '123456', 'Zang Thị Xuân', 'EMPLOYEE', 'ACTIVE');&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

@@ -1,0 +1,5 @@
+userservice\UserServiceApp.class
+userservice\model\User.class
+userservice\controll\UserController.class
+userservice\controll\UserService.class
+userservice\controll\UserRepository.class
