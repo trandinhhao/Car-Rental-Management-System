@@ -34,7 +34,6 @@ public class Contract {
     private Integer userId;
     private Integer onlineBookingId;
 
-    /** JSON có thể gửi key {@code cars} (cùng cấu trúc từng phần tử với ContractDetail). */
     @JsonAlias("cars")
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ContractDetail> contractDetails;

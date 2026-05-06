@@ -14,11 +14,11 @@ INSERT INTO tbl_contract_detail (expected_pickup_date, expected_return_date, pri
 ('2025-05-20', '2025-05-23', 1200000, 3, 3600000, 1, 5);
 
 INSERT INTO tbl_rental (actual_pickup_date_time, actual_return_date_time, total_days, total_amount, status, car_id, contract_detail_id) VALUES
-('2025-01-05 08:00:00', '2025-01-08 08:00:00', 3, 3600000, 'COMPLETED', 1, 1),
-('2025-02-10 09:00:00', '2025-02-15 09:00:00', 5, 6500000, 'COMPLETED', 5, 2),
-('2025-03-01 08:30:00', '2025-03-04 08:30:00', 3, 3600000, 'COMPLETED', 1, 3),
-('2025-04-12 10:00:00', '2025-04-18 10:00:00', 6, 7400000, 'COMPLETED', 1, 4),
-('2025-05-20 09:00:00', '2025-05-23 09:00:00', 3, 3600000, 'COMPLETED', 1, 5);
+('2025-01-05 08:00:00', '2025-01-08 08:00:00', 3, 3600000, 'CONFIRMED', 1, 1),
+('2025-02-10 09:00:00', '2025-02-15 09:00:00', 5, 6500000, 'CONFIRMED', 5, 2),
+('2025-03-01 08:30:00', '2025-03-04 08:30:00', 3, 3600000, 'CONFIRMED', 1, 3),
+('2025-04-12 10:00:00', '2025-04-18 10:00:00', 6, 7400000, 'CONFIRMED', 1, 4),
+('2025-05-20 09:00:00', '2025-05-23 09:00:00', 3, 3600000, 'CONFIRMED', 1, 5);
 
 -- Biên bản giao xe
 INSERT INTO tbl_car_condition_report (report_type, fuel_level, current_km, exterior_condition, interior_condition, note, rental_id) VALUES

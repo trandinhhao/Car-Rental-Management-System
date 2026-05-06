@@ -18,7 +18,7 @@ export default function App() {
           </div>
 
           <div className="module-group">
-            <div className="module-title">Module 2 — Thuê xe</div>
+            <div className="module-title">Module 2 — Nhận xe/thuê xe tại chỗ</div>
             <NavLink to="/online-booking">Xử lý đơn đặt online</NavLink>
             <NavLink to="/walk-in-rental">Thuê xe tại chỗ</NavLink>
             <NavLink to="/car-delivery">Giao xe</NavLink>

@@ -14,7 +14,6 @@ public interface ContractDetailRepository extends JpaRepository<ContractDetail, 
     @Query(value = """
                     SELECT COUNT(cd.ID)
                     FROM TBL_CONTRACT_DETAIL cd
-                    JOIN TBL_CONTRACT c ON cd.CONTRACT_ID = c.ID
                     WHERE cd.CAR_ID = :carId
                     AND cd.EXPECTED_PICKUP_DATE <= :rangeEnd
                     AND cd.EXPECTED_RETURN_DATE >= :rangeStart

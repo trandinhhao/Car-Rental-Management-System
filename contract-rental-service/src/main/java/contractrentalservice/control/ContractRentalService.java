@@ -152,7 +152,7 @@ public class ContractRentalService {
         return contract;
     }
 
-    /** true khi mọi rental của các dòng hợp đồng đều đã thoát CONFIRMED (vd. DELIVERED = đã giao). */
+    /** true khi mọi rental của các dòng hợp đồng đều đã thoát CONFIRMED (DELIVERED = đã giao). */
     public boolean allDeliveryReportsCompleted(Integer contractId) {
         List<ContractDetail> details = detailRepo.findByContractId(contractId);
 
