@@ -6,12 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="ba3c8255-8a9a-4eb5-b6cb-66a42fee761a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/client-app/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/client-app/src/App.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/control/ContractRentalService.java" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/control/ContractRentalService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/control/repository/ContractDetailRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/control/repository/ContractDetailRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/model/Contract.java" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/src/main/java/contractrentalservice/model/Contract.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/contract-rental-service/src/main/resources/data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/src/main/resources/data.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/contract-rental-service/target/classes/contractrentalservice/control/ContractRentalService.class" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/target/classes/contractrentalservice/control/ContractRentalService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client-app/src/views/module2/CarDelivery.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/client-app/src/views/module2/CarDelivery.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/contract-rental-service/target/classes/contractrentalservice/model/Contract.class" beforeDir="false" afterPath="$PROJECT_DIR$/contract-rental-service/target/classes/contractrentalservice/model/Contract.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -76,36 +72,36 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RequestMappingsPanelOrder0": "0",
-    "RequestMappingsPanelOrder1": "1",
-    "RequestMappingsPanelWidth0": "75",
-    "RequestMappingsPanelWidth1": "75",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "Spring Boot.BillingPaymentServiceApp.executor": "Run",
-    "Spring Boot.BookingServiceApp.executor": "Run",
-    "Spring Boot.CarServiceApp.executor": "Run",
-    "Spring Boot.ContractRentalServiceApp.executor": "Run",
-    "Spring Boot.CustomerServiceApp.executor": "Run",
-    "Spring Boot.UserServiceApp.executor": "Run",
-    "Spring Boot.api-gateway.executor": "Run",
-    "git-widget-placeholder": "feat/f1-2",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/Hoc-Dev/demo_kttk/car-service/src/main/java/carservice/controll/search_strategy",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "run.configurations.included.in.services": "true",
-    "settings.editor.selected.configurable": "editor.preferences.fonts.default",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.BillingPaymentServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.BookingServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.CarServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.ContractRentalServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.CustomerServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.UserServiceApp.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.api-gateway.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feat/f1-2&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/Hoc-Dev/demo_kttk/car-service/src/main/java/carservice/controll/search_strategy&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.fonts.default&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\Hoc-Dev\demo_kttk\car-service\src\main\java\carservice\controll\search_strategy" />
@@ -228,7 +224,8 @@
       <workItem from="1777830280201" duration="5891000" />
       <workItem from="1777898794453" duration="9366000" />
       <workItem from="1777964680871" duration="49309000" />
-      <workItem from="1778046689463" duration="8984000" />
+      <workItem from="1778046689463" duration="10203000" />
+      <workItem from="1778260452050" duration="8419000" />
     </task>
     <servers />
   </component>

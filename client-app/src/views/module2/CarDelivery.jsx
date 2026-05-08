@@ -14,6 +14,13 @@ function formatDateTimeDisplay(v) {
   }
 }
 
+function getLatestDeliveryReport(rental) {
+  if (!rental || !Array.isArray(rental.reports) || rental.reports.length === 0) return null;
+  const deliveryReports = rental.reports.filter((r) => r?.reportType === "DELIVERY");
+  if (deliveryReports.length > 0) return deliveryReports[deliveryReports.length - 1];
+  return rental.reports[rental.reports.length - 1];
+}
+
 export default function CarDelivery() {
   const [contractIdInput, setContractIdInput] = useState("");
   const [contract, setContract] = useState(null);
@@ -58,6 +65,7 @@ export default function CarDelivery() {
         }
         const rental = d.rental;
         const delivered = rental?.status === "DELIVERED";
+        const latestReport = getLatestDeliveryReport(rental);
         details.push({
           contractDetailId: d.id,
           carId: d.carId,
@@ -69,6 +77,7 @@ export default function CarDelivery() {
           reportCompleted: delivered,
           rentalStatus: rental?.status,
           actualPickupDate: rental?.actualPickupDate,
+          report: latestReport,
         });
       }
       setContract({
@@ -136,7 +145,7 @@ export default function CarDelivery() {
     if (!validateReport() || !selectedDetail?.rentalId) return;
     setSubmittingReport(true);
     try {
-      await postJson(`/api/rentals/${selectedDetail.rentalId}/condition-reports`, {
+      const createdReport = await postJson(`/api/rentals/${selectedDetail.rentalId}/condition-reports`, {
         fuelLevel: reportData.fuelLevel,
         currentKm: Number(reportData.currentKm),
         exteriorCondition: reportData.exteriorCondition,
@@ -145,6 +154,17 @@ export default function CarDelivery() {
       });
       setOpenReportForm(false);
       alert("Lập biên bản giao xe thành công");
+      setSelectedDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              reportCompleted: true,
+              rentalStatus: "DELIVERED",
+              report: createdReport,
+            }
+          : prev
+      );
+      setOpenViewReport(true);
       const id = contractIdInput.trim();
       const numId = Number(id);
       if (!Number.isNaN(numId)) {
@@ -311,9 +331,12 @@ export default function CarDelivery() {
             <p><b>Biển số:</b> {selectedDetail.licensePlate}</p>
             <p><b>Trạng thái thuê:</b> <span className="badge badge-green">{selectedDetail.rentalStatus || "DELIVERED"}</span></p>
             <p><b>Thời điểm giao xe (ghi nhận):</b> {formatDateTimeDisplay(selectedDetail.actualPickupDate)}</p>
-            <p className="muted" style={{ marginTop: 12 }}>
-              Chi tiết nhiên liệu, km và tình trạng xe đã lập được lưu trên máy chủ; màn này hiển thị thông tin tổng hợp từ hợp đồng sau khi giao xe.
-            </p>
+            <hr style={{ margin: "10px 0" }} />
+            <p><b>Mức xăng hiện tại:</b> {selectedDetail.report?.fuelLevel || "—"}</p>
+            <p><b>Số km hiện tại:</b> {selectedDetail.report?.currentKm ?? "—"}</p>
+            <p><b>Tình trạng ngoại thất:</b> {selectedDetail.report?.exteriorCondition || "—"}</p>
+            <p><b>Tình trạng nội thất:</b> {selectedDetail.report?.interiorCondition || "—"}</p>
+            <p><b>Ghi chú:</b> {selectedDetail.report?.note || "—"}</p>
             <div className="form-actions">
               <button type="button" className="btn-secondary" onClick={() => setOpenViewReport(false)}>
                 Đóng
